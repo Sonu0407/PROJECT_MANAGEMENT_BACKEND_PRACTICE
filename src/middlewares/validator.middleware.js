@@ -13,5 +13,5 @@ export const validate = (req, res, next) => {
     }),
   );
 
-  throw new ApiError(422, "Recieved data is not valid"); //402 invalid data to server will reject and throw error.
+  throw new ApiError(422, "Recieved data is not valid", extractedErrors); //402 invalid data to server will reject and throw error.
 };

@@ -8,6 +8,7 @@ import {
   sendEmail,
 } from "../utils/mail.js";
 import jwt from "jsonwebtoken";
+import { createHash } from "node:crypto";
 
 const generateAccessAndRefreshTokens = async (userId) => {
   try {
@@ -165,8 +166,7 @@ const verifyEmail = asyncHandler(async (req, res) => {
   }
 
   //hash verificationToken
-  let hashedToken = crypto
-    .create("sha256")
+  let hashedToken = createHash("sha256")
     .update(verificationToken)
     .digest("hex");
 
@@ -199,7 +199,7 @@ const verifyEmail = asyncHandler(async (req, res) => {
 });
 
 const resendEmailVerification = asyncHandler(async (req, res) => {
-  const user = User.findById(req.user?._id);
+  const user = await User.findById(req.user?._id);
 
   if (!user) {
     throw new ApiError(404, "User does not exist");
@@ -315,7 +315,7 @@ const forgotPasswordRequest = asyncHandler(async (req, res) => {
       new ApiResponse(
         200,
         {},
-        "Password reset mail has been sent on yout mail id",
+        "Password reset mail has been sent on your mail id",
       ),
     );
 });
@@ -324,10 +324,7 @@ const resetForgotPassword = asyncHandler(async (req, res) => {
   const { resetToken } = req.params;
   const { newPassword } = req.body;
 
-  let hashedToken = crypto
-    .createHash("sha256")
-    .update(resetToken)
-    .digest("hex");
+  let hashedToken = createHash("sha256").update(resetToken).digest("hex");
 
   const user = await User.findOne({
     forgotPasswordToken: hashedToken,
@@ -363,9 +360,9 @@ const changeCurrentPassword = asyncHandler(async (req, res) => {
   user.password = newPassword;
   await user.save({ validateBeforeSave: false });
 
-  return res.status.json(
-    new ApiResponse(200, {}, "Password changed successfully"),
-  );
+  return res
+    .status(200)
+    .json(new ApiResponse(200, {}, "Password changed successfully"));
 });
 
 export {

@@ -40,6 +40,7 @@ const userForgotPasswordValidator = () => {
     body("email")
       .notEmpty()
       .withMessage("Email is required")
+      .bail()
       .isEmail()
       .withMessage("Email is invalid"),
   ];

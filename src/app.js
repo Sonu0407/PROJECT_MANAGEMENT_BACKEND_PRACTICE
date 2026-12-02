@@ -26,6 +26,15 @@ import authRouter from "./routes/auth.routes.js";
 
 app.use("/api/v1/healthCheck", healthCheckRouter);
 app.use("/api/v1/auth", authRouter);
+app.use((err, req, res, next) => {
+  if (res.headersSent) return next(err);
+
+  res.status(err.statusCode || 500).json({
+    success: false,
+    message: err.message || "Internal server error",
+    errors: err.errors || [],
+  });
+});
 
 app.get("/", (req, res) => {
   res.send("Hello, World!");
