@@ -1,4 +1,5 @@
 import { body } from "express-validator";
+import { AvailableUserRoles } from "../utils/constants.js";
 
 const userRegisterValidator = () => {
   return [
@@ -50,10 +51,60 @@ const userResetForgotPasswordValidator = () => {
   return [body("newPassword").notEmpty().withMessage("Password is required")];
 };
 
+const userCreateProjectValidator = () => {
+  return [
+    body("name")
+      .isString()
+      .withMessage("Name must be a string")
+      .bail()
+      .trim()
+      .notEmpty()
+      .withMessage("Name is required")
+      .bail()
+      .isLength({ min: 2, max: 50 })
+      .withMessage("Name must be between 2 to 50 characters"),
+    body("description")
+      .optional()
+      .isString()
+      .withMessage("Description must be a string")
+      .bail()
+      .trim()
+      .isLength({ max: 1000 })
+      .withMessage("Description must be at most 1000 characters"),
+  ];
+};
+
+const userAddMemberToProjectValidator = () => {
+  return [
+    body("email")
+      .isString()
+      .withMessage("Email must be a string")
+      .bail()
+      .trim()
+      .notEmpty()
+      .withMessage("Email is required")
+      .bail()
+      .isEmail()
+      .withMessage("Email is invalid"),
+    body("role")
+      .isString()
+      .withMessage("Role must be a string")
+      .bail()
+      .trim()
+      .notEmpty()
+      .withMessage("Role is required")
+      .bail()
+      .isIn(AvailableUserRoles)
+      .withMessage(`Role must be one of: ${AvailableUserRoles.join(", ")}`),
+  ];
+};
+
 export {
   userRegisterValidator,
   userLoginValidator,
   userChangeCurrentPasswordValidator,
   userForgotPasswordValidator,
   userResetForgotPasswordValidator,
+  userCreateProjectValidator,
+  userAddMemberToProjectValidator,
 };
